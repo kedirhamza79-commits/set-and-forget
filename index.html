@@ -47,8 +47,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:f
 <div class="field"><label>Take-profit price</label><input id="riskTP" type="number" step="any" placeholder="e.g. 1.09100"></div>
 <div class="field"><label>Account balance</label><input id="riskBalance" type="number" value="1000" min="0" step="any"></div>
 <div class="field"><label>Account currency</label><select id="riskCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>ETB</option><option>Other</option></select></div>
+<div class="field"><label>Quote currency → account currency rate (if needed)</label><input id="riskConversion" type="number" min="0" step="any" placeholder="Example: 0.73 for CAD → USD"><span class="small">Enter how many units of your account currency equal 1 unit of the pair’s quote currency. Example: 1 CAD = 0.73 USD. Check your broker’s current conversion.</span></div>
 <div class="field"><label>Risk per trade</label><select id="riskPercent"><option value="0.5">0.5% — Conservative</option><option value="1" selected>1% — Recommended default</option><option value="1.5">1.5%</option><option value="2">2% — Higher risk</option></select></div>
-</div><div class="actions"><button class="btn" onclick="calcSmartRisk()">Calculate my lot size</button><button class="btn secondary" onclick="resetSmartRisk()">Reset</button></div><p class="small">For pairs where the quote currency differs from your account currency, the result needs a conversion rate. This version clearly flags when it cannot safely estimate that conversion rather than pretending the lot size is exact.</p></div>
+</div><div class="actions"><button class="btn" onclick="calcSmartRisk()">Calculate my lot size</button><button class="btn secondary" onclick="resetSmartRisk()">Reset</button></div><p class="small">If the pair’s quote currency differs from your account currency, enter the current conversion rate in the field above. For AUDCAD in a USD account, enter the current CAD → USD rate (for example, 0.73 if 1 CAD = 0.73 USD).</p>
 <div class="card"><div class="small">YOUR POSITION PLAN</div><div id="riskStatus" class="notice">Enter your pair, entry, stop loss, take profit and account balance, then calculate.</div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><div><div class="muted">Suggested lot size</div><div class="metric value" id="smartLots">—</div></div><div><div class="muted">Money at risk</div><div class="metric value" id="smartRiskCash">—</div></div><div><div class="muted">Stop distance</div><div class="metric value" id="smartStopPips">—</div></div><div><div class="muted">Potential loss</div><div class="metric value negative" id="smartLoss">—</div></div><div><div class="muted">Potential profit</div><div class="metric value positive" id="smartProfit">—</div></div><div><div class="muted">Risk : Reward</div><div class="metric value" id="smartRR">—</div></div></div>
 <div class="notice" id="riskManage">Risk management plan will appear here after calculation.</div><div class="small" id="riskMath">Position size is an estimate. Check your broker's contract size, pip value, minimum lot step, spread, commission and margin before placing an order.</div></div></div></section>
@@ -77,17 +78,15 @@ function calcSmartRisk(){
  if(side==='BUY'&&!(sl<entry&&tp>entry)){status.className='notice badnotice';status.textContent='For a BUY, stop loss must be below entry and take profit must be above entry.';resetOut();return}
  if(side==='SELL'&&!(sl>entry&&tp<entry)){status.className='notice badnotice';status.textContent='For a SELL, stop loss must be above entry and take profit must be below entry.';resetOut();return}
  let base=pair.slice(0,3),quote=pair.slice(3),pip=quote==='JPY'?0.01:0.0001,stopPips=Math.abs(entry-sl)/pip,targetPips=Math.abs(tp-entry)/pip,rr=targetPips/stopPips,riskCash=balance*riskPct/100;
- // Pip value per standard lot is 10 units of quote currency for most FX pairs.
- // Convert quote currency to account currency only where a safe direct conversion is inferable.
+ // Approximate pip value per standard lot in the pair's quote currency.
+ // The user supplies the current conversion into their account currency when needed.
  let pipValueQuote=(quote==='JPY'?1000:10),conversion=1,conversionKnown=(quote===account);
  if(quote!==account){
-   if(quote==='USD'&&account==='USD'){conversion=1;conversionKnown=true}
-   else if(base===account){conversion=1/entry;conversionKnown=true}
-   else if(base==='USD'&&quote==='JPY'&&account==='USD'){conversion=1/entry;conversionKnown=true}
-   else if(quote==='JPY'&&account==='USD'&&base==='USD'){conversion=1/entry;conversionKnown=true}
+   conversion=Number($('riskConversion').value);
+   conversionKnown=Number.isFinite(conversion)&&conversion>0;
  }
  if(!conversionKnown){
-   status.className='notice badnotice';status.textContent='I can calculate your stop distance and reward-to-risk, but I cannot safely calculate an exact lot size for '+pair+' in '+account+' without a live quote-currency conversion rate. Use a broker position-size calculator or provide the conversion rate before trading.';
+   status.className='notice badnotice';status.textContent='I can calculate your stop distance and reward-to-risk, but I cannot safely calculate an exact lot size for '+pair+' in '+account+' because the quote currency differs from your account currency. Enter the current '+quote+' → '+account+' conversion rate above (account-currency units per 1 '+quote+'). Check it with your broker before trading.';
    $('smartStopPips').textContent=stopPips.toFixed(1)+' pips';$('smartRR').textContent='1:'+rr.toFixed(2);$('smartRiskCash').textContent=riskCash.toFixed(2)+' '+account;$('riskManage').textContent='Do not guess the lot size. Confirm pip value and conversion with your broker first.';$('smartLots').textContent='Needs conversion';$('smartLoss').textContent='—';$('smartProfit').textContent='—';return
  }
  let pipValueAccount=pipValueQuote*conversion,lot=riskCash/(stopPips*pipValueAccount),loss=lot*stopPips*pipValueAccount,profit=lot*targetPips*pipValueAccount;
@@ -98,7 +97,7 @@ function calcSmartRisk(){
  $('riskManage').textContent='Risk plan: keep the planned loss near '+riskPct+'% of your account. Do not widen your stop loss after entry. If the setup is invalidated, accept the planned loss. Avoid adding to a losing trade. Consider taking no trade if the timeframes are not aligned or the checklist conditions are not met.';
  $('riskMath').textContent='Calculation uses '+pipValueAccount.toFixed(4)+' '+account+' per pip per standard lot as an estimate. Spread, commission, slippage, contract specifications and broker lot increments can change the actual result. Potential profit is before costs.';
 }
-function resetSmartRisk(){['riskPair','riskEntry','riskSL','riskTP'].forEach(id=>$(id).value=id==='riskPair'?'EURUSD':'');$('riskSide').value='BUY';$('riskBalance').value='1000';$('riskCurrency').value='USD';$('riskPercent').value='1';calcSmartRisk()}
+function resetSmartRisk(){['riskPair','riskEntry','riskSL','riskTP','riskConversion'].forEach(id=>$(id).value=id==='riskPair'?'EURUSD':'');$('riskSide').value='BUY';$('riskBalance').value='1000';$('riskCurrency').value='USD';$('riskPercent').value='1';calcSmartRisk()}
 
 function val(id){return $(id).value}function addTrade(){let pair=val('tPair').trim();if(!pair){alert('Enter a market / pair.');return}let t={id:Date.now(),date:val('tDate')||new Date().toISOString().slice(0,10),pair,side:val('tSide'),tf:val('tTF'),entry:val('tEntry'),sl:val('tSL'),tp:val('tTP'),risk:+val('tRisk')||0,outcome:val('tOutcome'),pl:+val('tPL')||0,r:+val('tR')||0,score:val('tScore'),notes:val('tNotes')};trades.unshift(t);save('trades',trades);renderAll();clearTradeForm()}
 function clearTradeForm(){['tPair','tEntry','tSL','tTP','tRisk','tScore','tNotes'].forEach(x=>$(x).value='');$('tPL').value=0;$('tOutcome').value='Open';$('tDate').value=new Date().toISOString().slice(0,10)}
