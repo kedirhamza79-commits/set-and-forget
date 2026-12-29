@@ -14,7 +14,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:f
 <body>
 <div class="shell">
 <aside class="side"><div class="brand">FXALEXG <span>TRADING HUB</span></div><nav class="nav" id="nav">
-<button class="active" data-page="overview">◈ Overview</button><button data-page="evaluator">✓ Setup Evaluator</button><button data-page="risk">⌁ Risk Manager</button><button data-page="journal">▤ Trade Journal</button><button data-page="analytics">▥ Analytics</button><button data-page="watchlist">☆ Watchlist</button><button data-page="calendar">▦ Calendar & News</button><button data-page="charts">▧ Chart Library</button>
+<button class="active" data-page="overview">◈ Overview</button><button data-page="evaluator">✓ Setup Evaluator</button><button data-page="longsetup">↗ Long Setup</button><button data-page="risk">⌁ Risk Manager</button><button data-page="journal">▤ Trade Journal</button><button data-page="analytics">▥ Analytics</button><button data-page="watchlist">☆ Watchlist</button><button data-page="calendar">▦ Calendar & News</button><button data-page="charts">▧ Chart Library</button>
 </nav><div class="small" style="margin:25px 10px">DISCIPLINE FIRST · SET & FORGET</div></aside>
 <main class="main">
 <header class="top"><div><div class="eyebrow">TRADING WORKSPACE · DISCIPLINE FIRST</div><div class="h1" id="pageTitle">Overview</div><div class="muted">Plan the trade. Wait for confirmation. Manage the risk.</div></div><div class="status">● LOCAL WORKSPACE</div></header>
@@ -38,6 +38,44 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:f
 <div class="checkgroup"><h3>Entry timeframe <span class="small">(10 points)</span></h3><div class="field"><label>Choose cleanest timeframe</label><select id="entryTf"><option>2H</option><option>1H</option><option>30M</option><option>15M</option></select></div><div class="checkrow"><label><input class="scorecheck" type="checkbox" data-p="10"> Shift of Structure</label><span class="points">+10</span></div></div>
 <div class="checkgroup"><h3>Confirmation <span class="small">(10 points)</span></h3><div class="checkrow"><label><input class="scorecheck" type="checkbox" data-p="10"> Bullish or Bearish Engulfing Candle</label><span class="points">+10</span></div><div class="small">Use whichever timeframe shows the cleanest confirmation.</div></div></div>
 <div class="card"><div class="scorebox"><div><div class="small">CHECKLIST SCORE</div><div class="score"><span id="score">0</span><span class="small"> / 85</span></div></div><div class="pill" id="scorePct">0% complete</div></div><div class="bar"><span id="scoreBar"></span></div><div id="alignment" class="notice">Select Weekly, Daily and 4H directions to check alignment.</div><div id="scoreMessage" class="muted">Tick the confluences you can confirm on your chart.</div><div class="field" style="margin-top:18px"><label>Trade plan / notes</label><textarea id="evalNotes" placeholder="AOI, structure, invalidation, reasons to skip..."></textarea></div><div class="actions"><button class="btn green" onclick="saveEvaluation()">Save setup to journal notes</button><button class="btn secondary" onclick="resetEval()">Reset checklist</button></div><p class="small">The 85-point score measures checklist completion only. It is not a win probability or guarantee. Alignment is mandatory even with a high score.</p></div></div></section>
+<section class="section" id="longsetup">
+<h2 class="section-title">Long-trade Confluence Evaluator</h2>
+<p class="section-desc">A separate long-only checklist transcribed from your screenshots. It uses the directional pattern shown there; it does not replace your original 85-point evaluator.</p>
+<div class="cols">
+<div class="card">
+<div class="checkgroup"><h3>1 · Required direction for this long setup</h3>
+<div class="fieldgrid">
+<div class="field"><label>Weekly direction</label><select id="longWeekly"><option value="">Choose direction</option><option>Bearish</option><option>Bullish</option></select></div>
+<div class="field"><label>Daily direction</label><select id="longDaily"><option value="">Choose direction</option><option>Bullish</option><option>Bearish</option></select></div>
+<div class="field"><label>4H direction</label><select id="long4h"><option value="">Choose direction</option><option>Bullish</option><option>Bearish</option></select></div>
+<div class="field"><label>Pair / market</label><input id="longPair" placeholder="e.g. EURUSD"></div>
+</div>
+<div id="longDirectionStatus" class="notice">Select Weekly bearish, Daily bullish and 4H bullish to validate this long-specific direction filter.</div>
+</div>
+<div class="checkgroup"><h3>2 · Long confluences <span class="small">(50 points maximum)</span></h3>
+<div class="checkrow"><label><input class="longcheck" type="checkbox" data-p="10"> At Daily Area of Interest (AOI)</label><span class="points">+10</span></div>
+<div class="checkrow"><label><input class="longcheck" type="checkbox" data-p="5"> Touching Daily EMA</label><span class="points">+5</span></div>
+<div class="checkrow"><label><input class="longcheck" type="checkbox" data-p="10"> Daily candlestick rejection</label><span class="points">+10</span></div>
+<div class="checkrow"><label><input class="longcheck" type="checkbox" data-p="10"> Rejection from previous Daily structure point</label><span class="points">+10</span></div>
+<div class="checkrow"><label><input class="longcheck" type="checkbox" data-p="5"> Round psychological level</label><span class="points">+5</span></div>
+<div class="checkrow"><label><input class="longcheck" type="checkbox" data-p="10"> Additional candlestick rejection (cleanest timeframe)</label><span class="points">+10</span></div>
+</div>
+<div class="checkgroup"><h3>3 · Trade preparation</h3>
+<div class="field"><label>Notes / evidence</label><textarea id="longNotes" placeholder="Describe the AOI, rejection candle, structure and what would invalidate the setup."></textarea></div>
+<div class="actions"><button class="btn green" onclick="sendLongToJournal()">Send plan to journal</button><button class="btn secondary" onclick="resetLong()">Reset long checklist</button></div>
+</div>
+</div>
+<div class="card">
+<div class="small">LONG SETUP SCORE</div>
+<div class="scorebox"><div class="score"><span id="longScore">0</span><span class="small"> / 50</span></div><div class="pill" id="longPct">0% complete</div></div>
+<div class="bar"><span id="longBar"></span></div>
+<div id="longScoreMessage" class="muted">Tick only the confluences visible on your chart.</div>
+<div class="notice">Direction filter is mandatory: Weekly bearish + Daily bullish + 4H bullish. A high confluence score cannot override a failed direction filter.</div>
+<p class="small">The two candlestick-rejection items are kept separate because your screenshot lists both Daily rejection and another candle-stick rejection. Confirm they refer to separate observations before counting both.</p>
+<p class="small">This 50-point long checklist is separate from the original 85-point evaluator. Scores show checklist completion, not a probability of profit.</p>
+</div>
+</div>
+</section>
 <section class="section" id="risk"><h2 class="section-title">Smart Risk Manager</h2><p class="section-desc">Enter your trade prices and account size. The calculator measures your stop distance and estimates a position size using your chosen risk percentage.</p>
 <div class="cols"><div class="card"><div class="fieldgrid">
 <div class="field"><label>Currency pair</label><input id="riskPair" placeholder="EURUSD" value="EURUSD"></div>
@@ -64,12 +102,37 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:f
 <script>
 const $=id=>document.getElementById(id);const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('fxh_'+k))??d}catch{return d}};const save=(k,v)=>localStorage.setItem('fxh_'+k,JSON.stringify(v));
 let trades=load('trades',[]),watch=load('watch',[]),events=load('events',[]),charts=load('charts',[]);
-function showPage(p){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({overview:'Overview',evaluator:'Setup Evaluator',risk:'Risk Manager',journal:'Trade Journal',analytics:'Analytics',watchlist:'Market Watchlist',calendar:'Calendar & News',charts:'Chart Library'})[p];if(p==='analytics')renderAnalytics()}
+function showPage(p){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===p));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({overview:'Overview',evaluator:'Setup Evaluator',longsetup:'Long Setup Confluences',risk:'Risk Manager',journal:'Trade Journal',analytics:'Analytics',watchlist:'Market Watchlist',calendar:'Calendar & News',charts:'Chart Library'})[p];if(p==='analytics')renderAnalytics()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function scoreNow(){let n=[...document.querySelectorAll('.scorecheck:checked')].reduce((s,x)=>s+Number(x.dataset.p),0);$('score').textContent=n;$('scorePct').textContent=Math.round(n/85*100)+'% complete';$('scoreBar').style.width=(n/85*100)+'%';let w=$('weekly').value,d=$('daily').value,h=$('fourh').value,aligned=w&&d&&h&&w===d&&d===h;if(!w||!d||!h){$('alignment').className='notice';$('alignment').textContent='Select Weekly, Daily and 4H directions to check alignment.'}else if(aligned){$('alignment').className='notice goodnotice';$('alignment').textContent='✓ Weekly, Daily and 4H are aligned ('+w+'). Mandatory direction rule satisfied.'}else{$('alignment').className='notice badnotice';$('alignment').textContent='✕ Timeframes are NOT aligned. Do not take this setup under your rules.'}$('scoreMessage').textContent=n>=43?'More than half of checklist points are complete. This is not a win probability.': 'Keep checking only confluences that are clearly present on your chart.';return {n,aligned}}
 document.querySelectorAll('.scorecheck,#weekly,#daily,#fourh').forEach(x=>x.addEventListener('change',scoreNow));
 function resetEval(){document.querySelectorAll('.scorecheck').forEach(x=>x.checked=false);['weekly','daily','fourh'].forEach(x=>$(x).value='');$('evalNotes').value='';scoreNow()}
 function saveEvaluation(){let s=scoreNow();$('tPair').value=$('evalPair').value;$('tScore').value=s.n;$('tNotes').value='Directions: W '+($('weekly').value||'?')+', D '+($('daily').value||'?')+', 4H '+($('fourh').value||'?')+'. Entry TF: '+$('entryTf').value+'. '+$('evalNotes').value;showPage('journal')}
+function longScoreNow(){
+ const checks=[...document.querySelectorAll('.longcheck:checked')];
+ const n=checks.reduce((sum,x)=>sum+Number(x.dataset.p),0);
+ $('longScore').textContent=n;
+ $('longPct').textContent=Math.round(n/50*100)+'% complete';
+ $('longBar').style.width=(n/50*100)+'%';
+ const valid=$('longWeekly').value==='Bearish' && $('longDaily').value==='Bullish' && $('long4h').value==='Bullish';
+ const all=$('longWeekly').value && $('longDaily').value && $('long4h').value;
+ const box=$('longDirectionStatus');
+ if(valid){box.className='notice goodnotice';box.textContent='✓ Screenshot direction pattern matched: Weekly bearish, Daily bullish and 4H bullish.'}
+ else if(all){box.className='notice badnotice';box.textContent='✕ This does not match the long-specific direction pattern in your screenshot. Do not mark this long filter as valid.'}
+ else{box.className='notice';box.textContent='Select Weekly bearish, Daily bullish and 4H bullish to validate this long-specific direction filter.'}
+ $('longScoreMessage').textContent=valid?(n>=25?'At least half of the long checklist points are complete. This is not a win probability.':'Direction pattern matches; continue checking the confluences.'):'The long direction filter is not yet satisfied.';
+ return {n,valid};
+}
+document.querySelectorAll('.longcheck,#longWeekly,#longDaily,#long4h').forEach(x=>x.addEventListener('change',longScoreNow));
+function resetLong(){document.querySelectorAll('.longcheck').forEach(x=>x.checked=false);['longWeekly','longDaily','long4h'].forEach(x=>$(x).value='');$('longPair').value='';$('longNotes').value='';longScoreNow()}
+function sendLongToJournal(){
+ const r=longScoreNow();
+ $('tPair').value=$('longPair').value;
+ $('tSide').value='BUY';
+ $('tScore').value='';
+ $('tNotes').value='LONG-SPECIFIC CHECKLIST: '+r.n+'/50 points. Direction pattern '+(r.valid?'matched':'NOT matched')+' (Weekly '+($('longWeekly').value||'?')+', Daily '+($('longDaily').value||'?')+', 4H '+($('long4h').value||'?')+'). Notes: '+$('longNotes').value;
+ showPage('journal');
+}
 function calcSmartRisk(){
  let pair=$('riskPair').value.trim().toUpperCase().replace('/',''),side=$('riskSide').value,entry=+$('riskEntry').value,sl=+$('riskSL').value,tp=+$('riskTP').value,balance=+$('riskBalance').value,riskPct=+$('riskPercent').value,account=$('riskCurrency').value;
  const status=$('riskStatus');const resetOut=()=>['smartLots','smartRiskCash','smartStopPips','smartLoss','smartProfit','smartRR'].forEach(id=>$(id).textContent='—');
